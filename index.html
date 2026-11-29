@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>高校数学 三角関数 インタラクティブ学習ポータル</title>
+  <title>高校数学 インタラクティブ学習ポータル</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- KaTeX for beautiful math formulas -->
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
@@ -57,7 +57,7 @@
         </div>
         <div>
           <span class="font-extrabold text-base sm:text-lg tracking-tight bg-gradient-to-r from-white via-slate-200 to-sky-300 bg-clip-text text-transparent">
-            高校数学 三角関数 学習ポータル
+            高校数学 学習ポータル
           </span>
           <span class="hidden sm:inline-block ml-2 text-[10px] font-mono px-2 py-0.5 rounded bg-sky-950/80 border border-sky-800/50 text-sky-400">
             Interactive Portal
@@ -81,17 +81,17 @@
     <div class="text-center max-w-3xl mx-auto space-y-4">
       <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-500/30 text-cyan-400 text-xs font-semibold tracking-wide">
         <span class="w-2 h-2 rounded-full bg-cyan-400 animate-pulse"></span>
-        高校数学Ⅱ「三角関数」完全制覇
+        高校数学Ⅰ・Ⅱ インタラクティブ学習
       </div>
       <h1 class="text-3xl sm:text-4xl md:text-5xl font-black tracking-tight text-white leading-tight">
         見て・動かして・納得する<br>
         <span class="bg-gradient-to-r from-cyan-400 via-sky-300 to-indigo-400 bg-clip-text text-transparent">
-          三角関数インタラクティブ学習
+          高校数学インタラクティブ学習
         </span>
       </h1>
       <p class="text-sm sm:text-base text-slate-300 leading-relaxed">
-        「主要角の値」「単位円と波形の結びつき」「複雑なグラフの作図法」を視覚的に体験。<br class="hidden sm:inline">
-        目的に合わせて以下の3つのアプリケーションから選択してください。
+        「二次不等式のステップ解法」「三角関数の主要角」「方程式・不等式」「グラフの作図法」を視覚的に体験。<br class="hidden sm:inline">
+        目的に合わせて以下の4つのアプリケーションから選択してください。
       </p>
 
       <!-- 特徴バッジバー -->
@@ -115,8 +115,8 @@
       </div>
     </div>
 
-    <!-- アプリ選択カード 3列グリッド -->
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-stretch">
+    <!-- アプリ選択カード 2x2グリッド -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch">
 
       <!-- ========================================== -->
       <!-- カード 1: 三角関数主要角マスター (新追加) -->
@@ -391,6 +391,76 @@
         </div>
       </div>
 
+      <!-- ========================================== -->
+      <!-- カード 4: 二次不等式 解説アプリ -->
+      <!-- ========================================== -->
+      <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-6 flex flex-col justify-between transition-all duration-300 card-glow relative overflow-hidden group">
+        <div class="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-emerald-400 via-teal-400 to-cyan-500"></div>
+
+        <div class="space-y-5">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="px-2.5 py-1 rounded-md text-[11px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">
+                収録数: 全59問＋自由入力
+              </span>
+              <span class="px-2.5 py-1 rounded-md text-[11px] font-semibold bg-cyan-500/10 text-cyan-300 border border-cyan-500/30">
+                連続解説・PDF付
+              </span>
+            </div>
+            <div class="w-11 h-11 rounded-xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-emerald-400 font-serif italic font-bold text-lg group-hover:scale-110 transition-transform">
+              x²
+            </div>
+          </div>
+
+          <div>
+            <h2 class="text-xl font-bold text-white group-hover:text-emerald-300 transition-colors flex items-center gap-2">
+              二次不等式 解説
+              <span class="text-xs font-normal text-emerald-400">3カラムステップ</span>
+            </h2>
+            <p class="text-xs text-slate-300 mt-2 leading-relaxed">
+              <strong>「不等式の変形」「方程式(=0)・判別式D」「放物線グラフ」</strong>を横3列に並べてステップ解説。複数問の連続解説や自由入力にも対応。
+            </p>
+          </div>
+
+          <div class="space-y-2 text-xs text-slate-300 bg-slate-950/60 p-3.5 rounded-xl border border-slate-800/80">
+            <div class="flex items-start gap-2">
+              <div class="w-4 h-4 rounded bg-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0 mt-0.5">✓</div>
+              <div><strong class="text-white">3カラム連動表示</strong>: 式整理・交点計算・放物線の該当範囲を順に表示。</div>
+            </div>
+            <div class="flex items-start gap-2">
+              <div class="w-4 h-4 rounded bg-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0 mt-0.5">✓</div>
+              <div><strong class="text-white">複数選択で連続解説</strong>: 解説したい問題を選んで順番に解説。</div>
+            </div>
+            <div class="flex items-start gap-2">
+              <div class="w-4 h-4 rounded bg-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0 mt-0.5">✓</div>
+              <div><strong class="text-white">自由入力＆解説PDF</strong>: 任意の整数係数での自動解説とモノクロ印刷PDFを収録。</div>
+            </div>
+          </div>
+
+          <div class="bg-slate-950/80 p-2.5 rounded-xl border border-slate-800 text-xs space-y-1">
+            <div class="text-[10px] font-mono text-slate-400 flex items-center justify-between">
+              <span>収録問題プレビュー</span>
+              <span class="text-emerald-400">全59問</span>
+            </div>
+            <div class="grid grid-cols-3 gap-1.5 text-center font-serif text-slate-200 text-[11px]">
+              <div class="p-1.5 rounded bg-slate-900 border border-slate-800">$2x^2 - x - 1 > 0$</div>
+              <div class="p-1.5 rounded bg-slate-900 border border-slate-800">$x < 4x^2$</div>
+              <div class="p-1.5 rounded bg-slate-900 border border-slate-800">$a + a^2 \geqq \frac{3}{2}$</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="pt-5 mt-5 border-t border-slate-800 flex flex-col gap-2">
+          <a href="quadratic-inequality/index.html" class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold text-sm flex items-center justify-center gap-2 shadow-lg shadow-emerald-600/30 hover:shadow-emerald-500/50 transition-all transform hover:-translate-y-0.5">
+            <span>二次不等式 解説アプリを起動</span>
+            <svg class="w-4 h-4 transition-transform group-hover:translate-x-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+          </a>
+          <a href="quadratic-inequality/2次不等式_解答解説.pdf" target="_blank" rel="noopener noreferrer" class="w-full py-2 px-3 rounded-lg bg-slate-800/80 hover:bg-slate-700/80 border border-slate-700 text-slate-200 text-xs font-medium text-center transition">
+            モノクロ解答・解説PDFを開く（全45問・16ページ）
+          </a>
+        </div>
+      </div>
+
     </div>
 
     <!-- おすすめ学習ロードマップ -->
@@ -437,6 +507,8 @@
       <a href="equations.html" class="hover:text-sky-400 transition">三角方程式・不等式 (18問)</a>
       <span class="text-slate-700">•</span>
       <a href="graph.html" class="hover:text-indigo-400 transition">グラフ描き方マスター (26問)</a>
+      <span class="text-slate-700">•</span>
+      <a href="quadratic-inequality/index.html" class="hover:text-emerald-400 transition">二次不等式 解説 (59問)</a>
       <span class="text-slate-700">•</span>
       <a href="https://github.com/matsukio1011/hight-school" target="_blank" rel="noopener noreferrer" class="hover:text-white transition">GitHub Repository</a>
     </div>

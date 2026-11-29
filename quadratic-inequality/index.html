@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>二次不等式 解説アプリ</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- 上部ヘッダー -->
+    <header class="app-header">
+      <div class="header-left">
+        <a href="../index.html" class="back-portal-btn" title="ポータルへ戻る">← ポータル</a>
+        <div class="app-logo" aria-hidden="true">x²</div>
+        <div class="app-title">二次不等式 解説</div>
+      </div>
+
+      <div class="header-center">
+        <div class="cat-tabs" role="tablist" aria-label="問題セット選択">
+          <button class="cat-tab active" data-cat="general" role="tab" aria-selected="true">一般的な問題</button>
+          <button class="cat-tab" data-cat="xdw_ex" role="tab" aria-selected="false">xdw 例題</button>
+          <button class="cat-tab" data-cat="xdw_pr" role="tab" aria-selected="false">xdw 演習</button>
+        </div>
+
+        <div class="prob-nav">
+          <button id="btnPrevProb" class="icon-btn" title="前の問題" aria-label="前の問題">◀</button>
+          <button id="btnOpenPicker" class="pill-btn prob-picker-btn" title="問題一覧を開く">
+            <span id="pickerLabel" class="prob-picker-label">一般 1</span>
+            <span id="pickerBadge" class="prob-picker-badge">基本</span>
+          </button>
+          <button id="btnNextProb" class="icon-btn" title="次の問題" aria-label="次の問題">▶</button>
+        </div>
+
+        <button id="btnOpenCustom" class="pill-btn" title="好きな係数で問題を作成">自由入力</button>
+      </div>
+
+      <div class="header-right">
+        <button id="btnToggleGuide" class="pill-btn toggle-btn active" title="解説ガイドの表示切り替え">ガイド ON</button>
+        <button id="btnFullscreen" class="pill-btn fullscreen-btn" title="全画面表示 (F)">⛶ 全画面</button>
+      </div>
+    </header>
+
+    <!-- メイン3カラムステージ (JPGレイアウト準拠) -->
+    <main class="main-stage">
+      <!-- 左列: 不等式の変形と最終的な解 -->
+      <section class="board-col col-left" aria-label="不等式の変形と解">
+        <div class="col-header">
+          <div class="col-title"><span class="col-num">1</span>不等式</div>
+          <span class="col-subtag">整理・因数分解 → 解</span>
+        </div>
+        <div class="col-body">
+          <div id="leftLines" class="math-lines"></div>
+          <div class="answer-slot">
+            <div id="answerBox" class="answer-box is-hidden">
+              <span class="answer-label">解</span>
+              <div id="answerMath" class="answer-math"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 中央列: 対応する二次方程式 = 0 -->
+      <section class="board-col col-center" aria-label="方程式と交点">
+        <div class="col-header">
+          <div class="col-title"><span class="col-num">2</span>方程式 (= 0)</div>
+          <span class="col-subtag">横軸との交点を求める</span>
+        </div>
+        <div class="col-body">
+          <div id="centerLines" class="math-lines"></div>
+        </div>
+      </section>
+
+      <!-- 右列: 放物線グラフと範囲の可視化 -->
+      <section class="board-col col-right" aria-label="放物線グラフ">
+        <div class="col-header">
+          <div class="col-title"><span class="col-num">3</span>グラフ</div>
+          <span class="col-subtag">上側・下側の範囲を確認</span>
+        </div>
+        <div class="col-body">
+          <div id="graphStage" class="graph-stage"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- 下部コントロールバー -->
+    <footer class="app-footer">
+      <div class="footer-left">
+        <div id="stepDots" class="step-dots" aria-label="ステップ進捗"></div>
+        <div id="stepCounter" class="step-counter">1 / 6</div>
+        <div id="guideBar" class="guide-bar"></div>
+      </div>
+
+      <div class="footer-controls">
+        <button id="btnReset" class="ctrl-btn" title="最初へ (R)">最初へ</button>
+        <button id="btnPrevStep" class="ctrl-btn" title="戻る (←)">← 戻る</button>
+        <button id="btnNextStep" class="ctrl-btn primary" title="次へ (→ / Space)">次へ →</button>
+        <button id="btnShowAll" class="ctrl-btn" title="すべて表示 (A)">すべて表示</button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- 問題選択モーダル -->
+  <div id="pickerModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="pickerModalTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div id="pickerModalTitle" class="modal-title">問題を選ぶ</div>
+        <div class="cat-tabs" id="modalCatTabs">
+          <button class="cat-tab active" data-cat="general">一般的な問題 (14)</button>
+          <button class="cat-tab" data-cat="xdw_ex">2次不等式.xdw 例題 (8)</button>
+          <button class="cat-tab" data-cat="xdw_pr">2次不等式.xdw 演習 (37)</button>
+        </div>
+        <button id="btnClosePicker" class="modal-close" aria-label="閉じる">✕</button>
+      </div>
+      <div class="modal-body">
+        <div id="probGrid" class="prob-grid"></div>
+      </div>
+      <div class="modal-foot">
+        <div id="pickerSelectionSummary" class="selection-summary"></div>
+        <div class="modal-foot-actions">
+          <button type="button" id="btnClearSelection" class="ctrl-btn" disabled>選択をクリア</button>
+          <button type="button" id="btnStartSelected" class="ctrl-btn primary" disabled>選択した問題を解説</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 自由入力モーダル -->
+  <div id="customModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="customModalTitle">
+    <div class="modal-card modal-sm">
+      <div class="modal-head">
+        <div id="customModalTitle" class="modal-title">自由入力で二次不等式を作る</div>
+        <button id="btnCloseCustom" class="modal-close" aria-label="閉じる">✕</button>
+      </div>
+      <div class="modal-body">
+        <form id="customForm" class="custom-form">
+          <div class="custom-formula-row">
+            <input id="inA" class="custom-input" type="number" value="2" step="1" aria-label="2乗の係数 a" />
+            <span id="lblVar2"><var class="mv">x</var><sup class="mpow">2</sup></span>
+            <span>+</span>
+            <input id="inB" class="custom-input" type="number" value="-1" step="1" aria-label="1乗の係数 b" />
+            <span id="lblVar1"><var class="mv">x</var></span>
+            <span>+</span>
+            <input id="inC" class="custom-input" type="number" value="-1" step="1" aria-label="定数項 c" />
+            <select id="inIneq" class="custom-select" aria-label="不等号">
+              <option value=">">&gt;</option>
+              <option value=">=">≧</option>
+              <option value="<">&lt;</option>
+              <option value="<=">≦</option>
+            </select>
+            <span>0</span>
+            <select id="inVar" class="custom-select" aria-label="文字">
+              <option value="x">文字: x</option>
+              <option value="a">文字: a</option>
+              <option value="t">文字: t</option>
+              <option value="p">文字: p</option>
+            </select>
+          </div>
+          <div id="customError" class="custom-error"></div>
+          <div class="custom-actions">
+            <button type="button" id="btnCancelCustom" class="ctrl-btn">キャンセル</button>
+            <button type="submit" class="ctrl-btn primary">この問題で解説する</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script src="math-format.js"></script>
+  <script src="problems.js"></script>
+  <script src="graph.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
