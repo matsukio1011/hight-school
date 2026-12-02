@@ -554,7 +554,7 @@
     const countVal = el.pdfCount.value;
     const perPage = Number(el.pdfPerPage.value);
     const modeInput = el.pdfForm.querySelector('input[name="pdfAnswerMode"]:checked');
-    const withAnswer = modeInput && modeInput.value === 'with_answer';
+    const isBoth = modeInput && modeInput.value === 'both';
 
     let actualCount = 0;
     if (type === 'random_gen') {
@@ -564,22 +564,26 @@
       actualCount = countVal === 'all' ? poolLen : Math.min(Number(countVal), poolLen);
     }
 
-    const totalPages = Math.max(1, Math.ceil(actualCount / perPage));
-    const ansLabel = withAnswer ? '答えあり' : '答えなし';
-    el.pdfSummary.textContent = `合計 ${actualCount} 問 ／ ${perPage}問×${totalPages}ページ（A4縦・${ansLabel}）`;
+    const basePages = Math.max(1, Math.ceil(actualCount / perPage));
+    if (isBoth) {
+      el.pdfSummary.textContent = `合計 ${actualCount} 問 ／ 問題${basePages}P ＋ 答え入り${basePages}P ＝ 計${basePages * 2}ページ（A4縦）`;
+    } else {
+      el.pdfSummary.textContent = `合計 ${actualCount} 問 ／ ${perPage}問×${basePages}ページ（A4縦・問題のみ）`;
+    }
   }
 
-  function buildPrintPages(problems, perPage, withAnswer, typeLabel) {
-    const totalPages = Math.ceil(problems.length / perPage);
+  function renderPrintSection(problems, perPage, withAnswer, typeLabel, pageOffset, grandTotalPages) {
+    const sectionPages = Math.ceil(problems.length / perPage);
     const cols = perPage <= 4 ? 1 : 2;
     const rowsPerPage = cols === 1 ? perPage : Math.ceil(perPage / 2);
     const denseClass = rowsPerPage >= 5 ? ' dense-rows' : '';
-    const modeText = withAnswer ? '問題＋解答' : '問題用紙';
+    const modeText = withAnswer ? '解答（答え入り）' : '問題用紙';
 
     const pagesHtml = [];
-    for (let pageIdx = 0; pageIdx < totalPages; pageIdx++) {
+    for (let pageIdx = 0; pageIdx < sectionPages; pageIdx++) {
       const slice = problems.slice(pageIdx * perPage, (pageIdx + 1) * perPage);
-      const isLast = pageIdx === totalPages - 1;
+      const globalPageNum = pageOffset + pageIdx + 1;
+      const isLast = globalPageNum === grandTotalPages;
 
       const cardsHtml = slice
         .map((p, offset) => {
@@ -606,7 +610,7 @@
         <section class="print-page${isLast ? ' last-page' : ''}">
           <div class="print-page-head">
             <div class="print-page-title">2次不等式 ${modeText}（${typeLabel}）</div>
-            <div class="print-page-meta">${pageIdx + 1} / ${totalPages} ページ</div>
+            <div class="print-page-meta">${globalPageNum} / ${grandTotalPages} ページ</div>
           </div>
           <div class="print-prob-grid cols-${cols}${denseClass}" style="grid-template-rows: repeat(${rowsPerPage}, 1fr);">
             ${cardsHtml}
@@ -614,8 +618,19 @@
         </section>
       `);
     }
+    return pagesHtml;
+  }
 
-    el.printSheetRoot.innerHTML = pagesHtml.join('');
+  function buildPrintPages(problems, perPage, isBoth, typeLabel) {
+    const basePages = Math.ceil(problems.length / perPage);
+    const grandTotalPages = isBoth ? basePages * 2 : basePages;
+    const allPages = renderPrintSection(problems, perPage, false, typeLabel, 0, grandTotalPages);
+    if (isBoth) {
+      allPages.push(
+        ...renderPrintSection(problems, perPage, true, typeLabel, basePages, grandTotalPages)
+      );
+    }
+    el.printSheetRoot.innerHTML = allPages.join('');
   }
 
   function openPdfModal() {
@@ -733,10 +748,10 @@
     const countVal = el.pdfCount.value;
     const perPage = Number(el.pdfPerPage.value);
     const modeInput = el.pdfForm.querySelector('input[name="pdfAnswerMode"]:checked');
-    const withAnswer = modeInput && modeInput.value === 'with_answer';
+    const isBoth = modeInput && modeInput.value === 'both';
 
     const problems = pickPdfProblems(type, countVal);
-    buildPrintPages(problems, perPage, withAnswer, PDF_TYPE_LABELS[type] || '二次不等式');
+    buildPrintPages(problems, perPage, isBoth, PDF_TYPE_LABELS[type] || '二次不等式');
     closePdfModal();
     setTimeout(() => {
       window.print();
