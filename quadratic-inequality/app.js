@@ -566,41 +566,27 @@
 
     const basePages = Math.max(1, Math.ceil(actualCount / perPage));
     if (isBoth) {
-      el.pdfSummary.textContent = `合計 ${actualCount} 問 ／ 問題${basePages}P ＋ 答え入り${basePages}P ＝ 計${basePages * 2}ページ（A4縦）`;
+      el.pdfSummary.textContent = `合計 ${actualCount} 問 ／ 問題${basePages}P ＋ 答え1P ＝ 計${basePages + 1}ページ（A4縦）`;
     } else {
       el.pdfSummary.textContent = `合計 ${actualCount} 問 ／ ${perPage}問×${basePages}ページ（A4縦・問題のみ）`;
     }
   }
 
-  function renderPrintSection(problems, perPage, withAnswer, typeLabel, pageOffset, grandTotalPages) {
+  function renderQuestionPages(problems, perPage, typeLabel, grandTotalPages) {
     const sectionPages = Math.ceil(problems.length / perPage);
     const cols = perPage <= 4 ? 1 : 2;
     const rowsPerPage = cols === 1 ? perPage : Math.ceil(perPage / 2);
     const denseClass = rowsPerPage >= 5 ? ' dense-rows' : '';
-    const modeText = withAnswer ? '解答（答え入り）' : '問題用紙';
 
     const pagesHtml = [];
     for (let pageIdx = 0; pageIdx < sectionPages; pageIdx++) {
       const slice = problems.slice(pageIdx * perPage, (pageIdx + 1) * perPage);
-      const globalPageNum = pageOffset + pageIdx + 1;
+      const globalPageNum = pageIdx + 1;
       const isLast = globalPageNum === grandTotalPages;
 
       const cardsHtml = slice
         .map((p, offset) => {
           const num = pageIdx * perPage + offset + 1;
-          if (withAnswer) {
-            const ansLine = p.leftLines.find((l) => l.isAnswer);
-            const ansHtml = ansLine ? ansLine.html : '';
-            return `
-              <div class="print-prob-card is-answer-only">
-                <div class="print-prob-top">
-                  <span class="print-prob-num">(${num})</span>
-                  <div class="print-ans-only">${ansHtml}</div>
-                </div>
-              </div>
-            `;
-          }
-
           const exprHtml = p.leftLines[0] ? p.leftLines[0].html : '';
           return `
             <div class="print-prob-card">
@@ -617,7 +603,7 @@
       pagesHtml.push(`
         <section class="print-page${isLast ? ' last-page' : ''}">
           <div class="print-page-head">
-            <div class="print-page-title">2次不等式 ${modeText}（${typeLabel}）</div>
+            <div class="print-page-title">2次不等式 問題用紙（${typeLabel}）</div>
             <div class="print-page-meta">${globalPageNum} / ${grandTotalPages} ページ</div>
           </div>
           <div class="print-prob-grid cols-${cols}${denseClass}" style="grid-template-rows: repeat(${rowsPerPage}, 1fr);">
@@ -629,14 +615,44 @@
     return pagesHtml;
   }
 
+  function renderAnswerSheetPage(problems, typeLabel, pageNum, grandTotalPages) {
+    const n = problems.length;
+    const cols = n <= 14 ? 1 : n <= 36 ? 2 : 3;
+    const rows = Math.ceil(n / cols);
+    const compactClass = n >= 37 ? ' ans-compact' : '';
+
+    const itemsHtml = problems
+      .map((p, i) => {
+        const ansLine = p.leftLines.find((l) => l.isAnswer);
+        const ansHtml = ansLine ? ansLine.html : '';
+        return `
+          <div class="print-ans-item">
+            <span class="print-ans-num">(${i + 1})</span>
+            <div class="print-ans-only">${ansHtml}</div>
+          </div>
+        `;
+      })
+      .join('');
+
+    return `
+      <section class="print-page last-page">
+        <div class="print-page-head">
+          <div class="print-page-title">2次不等式 解答（${typeLabel}）</div>
+          <div class="print-page-meta">${pageNum} / ${grandTotalPages} ページ</div>
+        </div>
+        <div class="print-ans-sheet cols-${cols}${compactClass}" style="grid-template-rows: repeat(${rows}, minmax(0, auto));">
+          ${itemsHtml}
+        </div>
+      </section>
+    `;
+  }
+
   function buildPrintPages(problems, perPage, isBoth, typeLabel) {
     const basePages = Math.ceil(problems.length / perPage);
-    const grandTotalPages = isBoth ? basePages * 2 : basePages;
-    const allPages = renderPrintSection(problems, perPage, false, typeLabel, 0, grandTotalPages);
+    const grandTotalPages = isBoth ? basePages + 1 : basePages;
+    const allPages = renderQuestionPages(problems, perPage, typeLabel, grandTotalPages);
     if (isBoth) {
-      allPages.push(
-        ...renderPrintSection(problems, perPage, true, typeLabel, basePages, grandTotalPages)
-      );
+      allPages.push(renderAnswerSheetPage(problems, typeLabel, basePages + 1, grandTotalPages));
     }
     el.printSheetRoot.innerHTML = allPages.join('');
   }
