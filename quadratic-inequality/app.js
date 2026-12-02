@@ -5,7 +5,7 @@
   'use strict';
 
   const { GENERAL_PROBLEMS, XDW_EXAMPLES, XDW_PRACTICE, ALL_PROBLEMS } = window.PROBLEMS;
-  const { buildCustomProblem } = window.MathFmt;
+  const { buildCustomProblem, generateRandomProblem } = window.MathFmt;
   const { renderGraph } = window.GraphRenderer;
 
   const SETS = {
@@ -73,7 +73,18 @@
     inVar: document.getElementById('inVar'),
     lblVar2: document.getElementById('lblVar2'),
     lblVar1: document.getElementById('lblVar1'),
-    customError: document.getElementById('customError')
+    customError: document.getElementById('customError'),
+
+    btnOpenPdfMaker: document.getElementById('btnOpenPdfMaker'),
+    pdfModal: document.getElementById('pdfModal'),
+    btnClosePdfModal: document.getElementById('btnClosePdfModal'),
+    btnCancelPdfModal: document.getElementById('btnCancelPdfModal'),
+    pdfForm: document.getElementById('pdfForm'),
+    pdfType: document.getElementById('pdfType'),
+    pdfCount: document.getElementById('pdfCount'),
+    pdfPerPage: document.getElementById('pdfPerPage'),
+    pdfSummary: document.getElementById('pdfSummary'),
+    printSheetRoot: document.getElementById('printSheetRoot')
   };
 
   function getActiveList() {
@@ -465,6 +476,158 @@
   }
 
   // =========================================================
+  // PDF問題作成モーダル ＆ 印刷ページ生成
+  // =========================================================
+  const PDF_TYPE_LABELS = {
+    all: 'すべての収録問題',
+    general: '一般的な問題',
+    xdw_ex: '2次不等式.xdw 例題',
+    xdw_pr: '2次不等式.xdw 演習',
+    factor: '因数分解・共通因数',
+    sqrt: '平方根・解の公式',
+    special: '重解・交点なし',
+    random_gen: 'ランダム自動生成'
+  };
+
+  function getPdfPool(type) {
+    if (type === 'general') return GENERAL_PROBLEMS;
+    if (type === 'xdw_ex') return XDW_EXAMPLES;
+    if (type === 'xdw_pr') return XDW_PRACTICE;
+    if (type === 'factor') {
+      return ALL_PROBLEMS.filter(
+        (p) => p.graph.rootType === 'two' && !p.graph.roots.some((r) => r.includes('sqrt'))
+      );
+    }
+    if (type === 'sqrt') {
+      return ALL_PROBLEMS.filter(
+        (p) => p.graph.rootType === 'two' && p.graph.roots.some((r) => r.includes('sqrt'))
+      );
+    }
+    if (type === 'special') {
+      return ALL_PROBLEMS.filter(
+        (p) => p.graph.rootType === 'one' || p.graph.rootType === 'none'
+      );
+    }
+    return ALL_PROBLEMS;
+  }
+
+  function shuffleArray(arr) {
+    const copy = arr.slice();
+    for (let i = copy.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      const tmp = copy[i];
+      copy[i] = copy[j];
+      copy[j] = tmp;
+    }
+    return copy;
+  }
+
+  function pickPdfProblems(type, countVal) {
+    if (type === 'random_gen') {
+      const target = countVal === 'all' ? 20 : Number(countVal);
+      const list = [];
+      const seen = new Set();
+      let attempts = 0;
+      while (list.length < target && attempts < target * 10) {
+        attempts++;
+        const prob = generateRandomProblem(list.length + 1);
+        const key = prob.leftLines[0].html;
+        if (!seen.has(key) || attempts > target * 6) {
+          seen.add(key);
+          prob.numLabel = `(${list.length + 1})`;
+          list.push(prob);
+        }
+      }
+      return list;
+    }
+
+    const pool = getPdfPool(type);
+    if (countVal === 'all') {
+      return type === 'all' ? shuffleArray(pool) : pool.slice();
+    }
+    const n = Math.min(Number(countVal), pool.length);
+    return shuffleArray(pool).slice(0, n);
+  }
+
+  function updatePdfSummary() {
+    const type = el.pdfType.value;
+    const countVal = el.pdfCount.value;
+    const perPage = Number(el.pdfPerPage.value);
+    const modeInput = el.pdfForm.querySelector('input[name="pdfAnswerMode"]:checked');
+    const withAnswer = modeInput && modeInput.value === 'with_answer';
+
+    let actualCount = 0;
+    if (type === 'random_gen') {
+      actualCount = countVal === 'all' ? 20 : Number(countVal);
+    } else {
+      const poolLen = getPdfPool(type).length;
+      actualCount = countVal === 'all' ? poolLen : Math.min(Number(countVal), poolLen);
+    }
+
+    const totalPages = Math.max(1, Math.ceil(actualCount / perPage));
+    const ansLabel = withAnswer ? '答えあり' : '答えなし';
+    el.pdfSummary.textContent = `合計 ${actualCount} 問 ／ ${perPage}問×${totalPages}ページ（A4縦・${ansLabel}）`;
+  }
+
+  function buildPrintPages(problems, perPage, withAnswer, typeLabel) {
+    const totalPages = Math.ceil(problems.length / perPage);
+    const cols = perPage <= 4 ? 1 : 2;
+    const rowsPerPage = cols === 1 ? perPage : Math.ceil(perPage / 2);
+    const denseClass = rowsPerPage >= 5 ? ' dense-rows' : '';
+    const modeText = withAnswer ? '問題＋解答' : '問題用紙';
+
+    const pagesHtml = [];
+    for (let pageIdx = 0; pageIdx < totalPages; pageIdx++) {
+      const slice = problems.slice(pageIdx * perPage, (pageIdx + 1) * perPage);
+      const isLast = pageIdx === totalPages - 1;
+
+      const cardsHtml = slice
+        .map((p, offset) => {
+          const num = pageIdx * perPage + offset + 1;
+          const exprHtml = p.leftLines[0] ? p.leftLines[0].html : '';
+          const ansLine = p.leftLines.find((l) => l.isAnswer);
+          const bottomHtml = withAnswer && ansLine
+            ? `<div class="print-ans-row"><span class="print-ans-label">解</span><div class="print-ans-math">${ansLine.html}</div></div>`
+            : '<div class="print-work-space"></div>';
+
+          return `
+            <div class="print-prob-card">
+              <div class="print-prob-top">
+                <span class="print-prob-num">(${num})</span>
+                <div class="print-prob-expr">${exprHtml}</div>
+              </div>
+              ${bottomHtml}
+            </div>
+          `;
+        })
+        .join('');
+
+      pagesHtml.push(`
+        <section class="print-page${isLast ? ' last-page' : ''}">
+          <div class="print-page-head">
+            <div class="print-page-title">2次不等式 ${modeText}（${typeLabel}）</div>
+            <div class="print-page-meta">${pageIdx + 1} / ${totalPages} ページ</div>
+          </div>
+          <div class="print-prob-grid cols-${cols}${denseClass}" style="grid-template-rows: repeat(${rowsPerPage}, 1fr);">
+            ${cardsHtml}
+          </div>
+        </section>
+      `);
+    }
+
+    el.printSheetRoot.innerHTML = pagesHtml.join('');
+  }
+
+  function openPdfModal() {
+    updatePdfSummary();
+    el.pdfModal.classList.add('open');
+  }
+
+  function closePdfModal() {
+    el.pdfModal.classList.remove('open');
+  }
+
+  // =========================================================
   // 全画面表示ボタン
   // =========================================================
   function updateFullscreenButton() {
@@ -551,6 +714,35 @@
   });
   el.inVar.addEventListener('change', updateCustomVarLabels);
 
+  el.btnOpenPdfMaker.addEventListener('click', openPdfModal);
+  el.btnClosePdfModal.addEventListener('click', closePdfModal);
+  el.btnCancelPdfModal.addEventListener('click', closePdfModal);
+  el.pdfModal.addEventListener('click', (e) => {
+    if (e.target === el.pdfModal) closePdfModal();
+  });
+  el.pdfType.addEventListener('change', updatePdfSummary);
+  el.pdfCount.addEventListener('change', updatePdfSummary);
+  el.pdfPerPage.addEventListener('change', updatePdfSummary);
+  el.pdfForm.querySelectorAll('input[name="pdfAnswerMode"]').forEach((r) => {
+    r.addEventListener('change', updatePdfSummary);
+  });
+
+  el.pdfForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const type = el.pdfType.value;
+    const countVal = el.pdfCount.value;
+    const perPage = Number(el.pdfPerPage.value);
+    const modeInput = el.pdfForm.querySelector('input[name="pdfAnswerMode"]:checked');
+    const withAnswer = modeInput && modeInput.value === 'with_answer';
+
+    const problems = pickPdfProblems(type, countVal);
+    buildPrintPages(problems, perPage, withAnswer, PDF_TYPE_LABELS[type] || '二次不等式');
+    closePdfModal();
+    setTimeout(() => {
+      window.print();
+    }, 80);
+  });
+
   el.customForm.addEventListener('submit', (e) => {
     e.preventDefault();
     const res = buildCustomProblem(
@@ -601,6 +793,10 @@
     }
     if (el.customModal.classList.contains('open')) {
       if (e.key === 'Escape') closeCustomModal();
+      return;
+    }
+    if (el.pdfModal.classList.contains('open')) {
+      if (e.key === 'Escape') closePdfModal();
       return;
     }
     if (e.target && ['INPUT', 'SELECT', 'TEXTAREA'].includes(e.target.tagName)) return;

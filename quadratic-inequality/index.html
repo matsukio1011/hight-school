@@ -33,6 +33,7 @@
         </div>
 
         <button id="btnOpenCustom" class="pill-btn" title="好きな係数で問題を作成">自由入力</button>
+        <button id="btnOpenPdfMaker" class="pill-btn pdf-maker-btn" title="問題用紙PDFを作成">PDF作成</button>
       </div>
 
       <div class="header-right">
@@ -165,6 +166,86 @@
       </div>
     </div>
   </div>
+
+  <!-- PDF問題作成モーダル -->
+  <div id="pdfModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="pdfModalTitle">
+    <div class="modal-card modal-sm">
+      <div class="modal-head">
+        <div id="pdfModalTitle" class="modal-title">PDFで問題を作る</div>
+        <button id="btnClosePdfModal" class="modal-close" aria-label="閉じる">✕</button>
+      </div>
+      <div class="modal-body">
+        <form id="pdfForm" class="pdf-form">
+          <div class="pdf-field">
+            <label for="pdfType" class="pdf-label">問題の種類</label>
+            <select id="pdfType" class="pdf-select">
+              <option value="all">すべての収録問題（ランダム）</option>
+              <option value="general">一般的な問題（14問）</option>
+              <option value="xdw_ex">2次不等式.xdw 例題（8問）</option>
+              <option value="xdw_pr">2次不等式.xdw 演習（37問）</option>
+              <option value="factor">因数分解・共通因数タイプ</option>
+              <option value="sqrt">平方根・解の公式（ルートあり）</option>
+              <option value="special">重解・交点なし（D=0, D&lt;0）</option>
+              <option value="random_gen">ランダム自動生成（新しい問題）</option>
+            </select>
+          </div>
+
+          <div class="pdf-row-2">
+            <div class="pdf-field">
+              <label for="pdfCount" class="pdf-label">問題数</label>
+              <select id="pdfCount" class="pdf-select">
+                <option value="4">4問</option>
+                <option value="6">6問</option>
+                <option value="8" selected>8問</option>
+                <option value="10">10問</option>
+                <option value="12">12問</option>
+                <option value="16">16問</option>
+                <option value="20">20問</option>
+                <option value="30">30問</option>
+                <option value="all">すべて（全問）</option>
+              </select>
+            </div>
+
+            <div class="pdf-field">
+              <label for="pdfPerPage" class="pdf-label">1ページの問題数</label>
+              <select id="pdfPerPage" class="pdf-select">
+                <option value="2">2問 / ページ</option>
+                <option value="4" selected>4問 / ページ</option>
+                <option value="6">6問 / ページ</option>
+                <option value="8">8問 / ページ</option>
+                <option value="10">10問 / ページ</option>
+                <option value="12">12問 / ページ</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="pdf-field">
+            <span class="pdf-label">問題用紙の答え</span>
+            <div class="pdf-radio-group">
+              <label class="pdf-radio-card">
+                <input type="radio" name="pdfAnswerMode" value="none" checked />
+                <span>答えなし（問題用紙のみ）</span>
+              </label>
+              <label class="pdf-radio-card">
+                <input type="radio" name="pdfAnswerMode" value="with_answer" />
+                <span>答えあり（問題用紙に答えを書き込み）</span>
+              </label>
+            </div>
+          </div>
+
+          <div id="pdfSummary" class="pdf-summary"></div>
+
+          <div class="custom-actions">
+            <button type="button" id="btnCancelPdfModal" class="ctrl-btn">キャンセル</button>
+            <button type="submit" id="btnGeneratePdf" class="ctrl-btn primary">PDFを作成（印刷）</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- 印刷・PDF出力専用コンテナ -->
+  <div id="printSheetRoot" class="print-sheet-root" aria-hidden="true"></div>
 
   <script src="math-format.js"></script>
   <script src="problems.js"></script>

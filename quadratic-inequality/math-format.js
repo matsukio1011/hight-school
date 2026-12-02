@@ -475,6 +475,68 @@
     };
   }
 
+  function randInt(min, max) {
+    return Math.floor(Math.random() * (max - min + 1)) + min;
+  }
+
+  /**
+   * ランダムな二次不等式を1問生成する（因数分解型 / 解の公式型）
+   */
+  function generateRandomProblem(idx) {
+    const ineqs = ['>', '>=', '<', '<='];
+    const vars = ['x', 'x', 'x', 'a', 't'];
+    const ineq = ineqs[randInt(0, ineqs.length - 1)];
+    const vr = vars[randInt(0, vars.length - 1)];
+
+    let a = 1;
+    let b = 0;
+    let c = 0;
+
+    if (Math.random() < 0.72) {
+      // 因数分解できるパターン: (p1*x - q1)(x - q2)
+      const p1 = Math.random() < 0.25 ? 2 : 1;
+      let q1 = randInt(-5, 5);
+      let q2 = randInt(-5, 5);
+      while (q1 / p1 === q2) {
+        q2 = randInt(-5, 5);
+      }
+      a = p1;
+      b = -(p1 * q2 + q1);
+      c = q1 * q2;
+      if (Math.random() < 0.2) {
+        a = -a;
+        b = -b;
+        c = -c;
+      }
+    } else {
+      // 解の公式（ルートあり）パターン
+      let found = false;
+      for (let t = 0; t < 40; t++) {
+        const ta = Math.random() < 0.25 ? 2 : 1;
+        const tb = randInt(-5, 5);
+        const tc = randInt(-5, 5);
+        const d = tb * tb - 4 * ta * tc;
+        if (d > 0 && simplifySqrtInt(d).r > 1) {
+          a = ta;
+          b = tb;
+          c = tc;
+          found = true;
+          break;
+        }
+      }
+      if (!found) {
+        a = 1;
+        b = -2;
+        c = -1;
+      }
+    }
+
+    const prob = buildCustomProblem(a, b, c, vr, ineq);
+    prob.id = `rand-${idx}`;
+    prob.numLabel = `(${idx})`;
+    return prob;
+  }
+
   const api = {
     v,
     p2,
@@ -485,7 +547,8 @@
     formatPoly,
     formatRational,
     simplifySqrtInt,
-    buildCustomProblem
+    buildCustomProblem,
+    generateRandomProblem
   };
 
   root.MathFmt = api;
