@@ -588,19 +588,27 @@
       const cardsHtml = slice
         .map((p, offset) => {
           const num = pageIdx * perPage + offset + 1;
-          const exprHtml = p.leftLines[0] ? p.leftLines[0].html : '';
-          const ansLine = p.leftLines.find((l) => l.isAnswer);
-          const bottomHtml = withAnswer && ansLine
-            ? `<div class="print-ans-row"><span class="print-ans-label">解</span><div class="print-ans-math">${ansLine.html}</div></div>`
-            : '<div class="print-work-space"></div>';
+          if (withAnswer) {
+            const ansLine = p.leftLines.find((l) => l.isAnswer);
+            const ansHtml = ansLine ? ansLine.html : '';
+            return `
+              <div class="print-prob-card is-answer-only">
+                <div class="print-prob-top">
+                  <span class="print-prob-num">(${num})</span>
+                  <div class="print-ans-only">${ansHtml}</div>
+                </div>
+              </div>
+            `;
+          }
 
+          const exprHtml = p.leftLines[0] ? p.leftLines[0].html : '';
           return `
             <div class="print-prob-card">
               <div class="print-prob-top">
                 <span class="print-prob-num">(${num})</span>
                 <div class="print-prob-expr">${exprHtml}</div>
               </div>
-              ${bottomHtml}
+              <div class="print-work-space"></div>
             </div>
           `;
         })

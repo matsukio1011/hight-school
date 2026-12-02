@@ -1488,6 +1488,34 @@ html, body {
     font-size: 9.8pt;
   }
 
+  .print-prob-card.is-answer-only {
+    justify-content: center;
+  }
+
+  .print-ans-only {
+    font-family: var(--font-math);
+    font-size: 15pt;
+    font-weight: 700;
+    color: #000000;
+    line-height: 1.3;
+  }
+
+  .print-ans-only .mv,
+  .print-ans-only .mop,
+  .print-ans-only .frac,
+  .print-ans-only .mpow,
+  .print-ans-only .text-ans {
+    font-weight: 700;
+  }
+
+  .print-ans-only .frac-num {
+    border-bottom-width: 1.8px;
+  }
+
+  .print-ans-only .sqrt-rad {
+    border-top-width: 0.085em;
+  }
+
   .print-work-space {
     flex: 1;
     min-height: 4mm;
